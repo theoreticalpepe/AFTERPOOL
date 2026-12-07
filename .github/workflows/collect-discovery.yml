@@ -1,0 +1,164 @@
+name: AFTERPOOL Discovery and Snapshots
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Collection mode
+        required: true
+        default: discovery
+        type: choice
+        options:
+          - discovery
+          - snapshots
+          - full
+
+permissions: {}
+
+concurrency:
+  group: afterpool-data-publication
+  cancel-in-progress: false
+
+jobs:
+  reserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      status: ${{ steps.reserve.outputs.status }}
+      run_id: ${{ steps.reserve.outputs.run_id }}
+      requests_used_before_run: ${{ steps.reserve.outputs.requests_used_before_run }}
+    env:
+      AFTERPOOL_DATA_DIR: ${{ runner.temp }}/afterpool-data
+      AFTERPOOL_MONTHLY_REQUEST_LIMIT: ${{ vars.AFTERPOOL_MONTHLY_REQUEST_LIMIT || '1000' }}
+      AFTERPOOL_REQUEST_SAFETY_BUFFER: ${{ vars.AFTERPOOL_REQUEST_SAFETY_BUFFER || '500' }}
+      AFTERPOOL_MAX_RETRIES: ${{ vars.AFTERPOOL_MAX_RETRIES || '2' }}
+      AFTERPOOL_DISCOVERY_MAX_PAGES: ${{ vars.AFTERPOOL_DISCOVERY_MAX_PAGES || '10' }}
+      AFTERPOOL_POOL_REFRESH_CAP: ${{ vars.AFTERPOOL_POOL_REFRESH_CAP || '25' }}
+      AFTERPOOL_OHLCV_MAX_POOLS: ${{ vars.AFTERPOOL_OHLCV_MAX_POOLS || '25' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Reserve the monthly request budget
+        id: reserve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npm run reserve-data -- ${{ github.event_name == 'schedule' && 'discovery_snapshots' || inputs.mode }}
+      - name: Preserve reserved dataset for collection
+        uses: actions/upload-artifact@v4
+        with:
+          name: afterpool-reserved-data
+          path: ${{ env.AFTERPOOL_DATA_DIR }}
+          if-no-files-found: error
+          retention-days: 1
+
+  collect:
+    needs: reserve
+    if: needs.reserve.result == 'success' && needs.reserve.outputs.status == 'reserved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      status: ${{ steps.collect.outputs.status }}
+      candidate_ready: ${{ steps.preserve.outcome }}
+    env:
+      AFTERPOOL_DATA_DIR: ${{ runner.temp }}/afterpool-data
+      AFTERPOOL_BUDGET_RESERVATION_ID: ${{ needs.reserve.outputs.run_id }}
+      AFTERPOOL_REQUESTS_USED_BEFORE_RUN: ${{ needs.reserve.outputs.requests_used_before_run }}
+      AFTERPOOL_MONTHLY_REQUEST_LIMIT: ${{ vars.AFTERPOOL_MONTHLY_REQUEST_LIMIT || '1000' }}
+      AFTERPOOL_REQUEST_SAFETY_BUFFER: ${{ vars.AFTERPOOL_REQUEST_SAFETY_BUFFER || '500' }}
+      AFTERPOOL_MAX_RETRIES: ${{ vars.AFTERPOOL_MAX_RETRIES || '2' }}
+      AFTERPOOL_DISCOVERY_MAX_PAGES: ${{ vars.AFTERPOOL_DISCOVERY_MAX_PAGES || '10' }}
+      AFTERPOOL_POOL_REFRESH_CAP: ${{ vars.AFTERPOOL_POOL_REFRESH_CAP || '25' }}
+      AFTERPOOL_OHLCV_MAX_POOLS: ${{ vars.AFTERPOOL_OHLCV_MAX_POOLS || '25' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: afterpool-reserved-data
+          path: ${{ env.AFTERPOOL_DATA_DIR }}
+      - name: Collect data
+        id: collect
+        env:
+          CG_DEMO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: npm run collect -- ${{ github.event_name == 'schedule' && 'discovery_snapshots' || inputs.mode }}
+      - name: Preserve collection candidate
+        id: preserve
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: afterpool-collection-candidate
+          path: ${{ env.AFTERPOOL_DATA_DIR }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [reserve, collect]
+    if: always() && needs.reserve.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      AFTERPOOL_DATA_DIR: ${{ runner.temp }}/afterpool-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Download collection candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.collect.outputs.candidate_ready == 'success' && 'afterpool-collection-candidate' || 'afterpool-reserved-data' }}
+          path: ${{ env.AFTERPOOL_DATA_DIR }}
+      - name: Record confirmed workflow failure or cancellation
+        if: needs.collect.result == 'cancelled' || (needs.collect.result == 'failure' && (needs.collect.outputs.status == '' || needs.collect.outputs.candidate_ready != 'success'))
+        env:
+          COLLECT_JOB_RESULT: ${{ needs.collect.result }}
+        run: npm run record-workflow-gap -- ${{ needs.collect.result == 'cancelled' && 'workflow_cancelled' || 'confirmed_workflow_failure' }}
+      - name: Publish to the data branch
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AFTERPOOL_PUBLISH_MESSAGE: 'AFTERPOOL: six-hour discovery and snapshots'
+        run: npm run publish-data -- "$AFTERPOOL_DATA_DIR"
+      - name: Report collection status
+        if: always()
+        env:
+          RESERVED_STATUS: ${{ needs.reserve.outputs.status }}
+          COLLECTION_STATUS: ${{ needs.collect.outputs.status }}
+          COLLECTION_RESULT: ${{ needs.collect.result }}
+          CANDIDATE_READY: ${{ needs.collect.outputs.candidate_ready }}
+        run: |
+          if [ "$RESERVED_STATUS" = "skipped_due_to_budget" ]; then
+            echo "Collection skipped because the monthly request budget is exhausted."
+            exit 1
+          fi
+          if [ "$COLLECTION_STATUS" != "success" ] || [ "$COLLECTION_RESULT" != "success" ] || [ "$CANDIDATE_READY" != "success" ]; then
+            echo "Collection did not complete successfully (status: ${COLLECTION_STATUS:-failed})."
+            exit 1
+          fi
