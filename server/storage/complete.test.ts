@@ -214,80 +214,73 @@ test('budget guards expose safety buffer and enforce request caps', () => {
     AFTERPOOL_POOL_REFRESH_CAP: '25',
     AFTERPOOL_OHLCV_MAX_POOLS: '25',
   });
-
-  test('monthly budget reserves cumulatively and settles to actual retry-inclusive attempts', async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'afterpool-budget-'));
-    try {
-      const configuration = getBudgetConfiguration({
-        AFTERPOOL_MONTHLY_REQUEST_LIMIT: '100',
-        AFTERPOOL_REQUEST_SAFETY_BUFFER: '10',
-        AFTERPOOL_MAX_RETRIES: '2',
-      });
-      const planned = maximumPlannedRequests(5, configuration.maxRetries);
-      assert.equal(planned, 15);
-      assert.equal((await reserveMonthlyBudget(root, 'run-1', '2026-12', planned, configuration, true))
-        .status, 'reserved');
-      await settleMonthlyBudget(root, 'run-1', '2026-12', 8, '2026-12-06T01:00:00.000Z');
-      assert.equal(await readMonthlyRequestUsage(root, '2026-12', false), 8);
-
-      const next = await reserveMonthlyBudget(root, 'run-2', '2026-12', 80, configuration, false);
-      assert.equal(next.status, 'reserved');
-      assert.equal(next.usage.requestsUsed, 8);
-      assert.equal(await readMonthlyRequestUsage(root, '2026-12', false), 88);
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
-
-  test('monthly budget rolls over by UTC month and stops before the configured hard limit', async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'afterpool-budget-'));
-    try {
-      const configuration = getBudgetConfiguration({
-        AFTERPOOL_MONTHLY_REQUEST_LIMIT: '100',
-        AFTERPOOL_REQUEST_SAFETY_BUFFER: '10',
-      });
-      assert.equal((await reserveMonthlyBudget(root, 'dec-run', '2026-12', 80, configuration, true))
-        .status, 'reserved');
-      const exhausted = await reserveMonthlyBudget(root, 'too-large', '2026-12', 11, configuration, false);
-      assert.equal(exhausted.status, 'skipped_due_to_budget');
-      await assert.rejects(
-        readMonthlyRequestUsage(root, '2027-01', false),
-        /refusing to assume zero usage/,
-      );
-      assert.equal(maximumPlannedRequests(10, 2), 30);
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
-
-  test('invalid request-budget ledger and uninitialized historical usage fail closed', async () => {
-    const invalidSettlement = {
-      recordType: 'request_budget',
-      month: '2026-12',
-      reservationId: 'missing-reservation',
-      state: 'settled',
-      reservedRequests: 10,
-      actualRequests: 5,
-      monthlyLimit: 100,
-      safetyBuffer: 10,
-      createdAt: '2026-12-06T00:00:00.000Z',
-      settledAt: '2026-12-06T00:01:00.000Z',
-    } as const;
-    assert.throws(() => calculateReservedUsage([invalidSettlement], '2026-12'), /no reservation/);
-
-    const root = await mkdtemp(path.join(os.tmpdir(), 'afterpool-budget-'));
-    try {
-      await mkdir(path.join(root, 'collection-runs'), { recursive: true });
-      await writeFile(path.join(root, 'collection-runs', '2026-12.jsonl'), '{}\n');
-      await assert.rejects(readMonthlyRequestUsage(root, '2026-12', false), /refusing to assume zero/);
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
   const usage = createBudgetUsage(configuration, 5900);
   assert.equal(usage.hardStopAt, 6000);
   assert.equal(canMakeRequests(usage, 101), false);
   assert.equal(canMakeRequests(usage, 100), true);
+});
+
+test('monthly budget reserves cumulatively and settles to actual retry-inclusive attempts', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'afterpool-budget-'));
+  try {
+    const configuration = getBudgetConfiguration({
+      AFTERPOOL_MONTHLY_REQUEST_LIMIT: '100',
+      AFTERPOOL_REQUEST_SAFETY_BUFFER: '10',
+      AFTERPOOL_MAX_RETRIES: '2',
+    });
+    const planned = maximumPlannedRequests(5, configuration.maxRetries);
+    assert.equal(planned, 15);
+    assert.equal((await reserveMonthlyBudget(root, 'run-1', '2026-12', planned, configuration, true)).status, 'reserved');
+    await settleMonthlyBudget(root, 'run-1', '2026-12', 8, '2026-12-06T01:00:00.000Z');
+    assert.equal(await readMonthlyRequestUsage(root, '2026-12', false), 8);
+    const next = await reserveMonthlyBudget(root, 'run-2', '2026-12', 80, configuration, false);
+    assert.equal(next.status, 'reserved');
+    assert.equal(next.usage.requestsUsed, 8);
+    assert.equal(await readMonthlyRequestUsage(root, '2026-12', false), 88);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('monthly budget rolls over by UTC month and stops before the configured hard limit', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'afterpool-budget-'));
+  try {
+    const configuration = getBudgetConfiguration({
+      AFTERPOOL_MONTHLY_REQUEST_LIMIT: '100',
+      AFTERPOOL_REQUEST_SAFETY_BUFFER: '10',
+    });
+    assert.equal((await reserveMonthlyBudget(root, 'dec-run', '2026-12', 80, configuration, true)).status, 'reserved');
+    const exhausted = await reserveMonthlyBudget(root, 'too-large', '2026-12', 11, configuration, false);
+    assert.equal(exhausted.status, 'skipped_due_to_budget');
+    await assert.rejects(readMonthlyRequestUsage(root, '2027-01', false), /refusing to assume zero usage/);
+    assert.equal(maximumPlannedRequests(10, 2), 30);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('invalid request-budget ledger and uninitialized historical usage fail closed', async () => {
+  const invalidSettlement = {
+    recordType: 'request_budget',
+    month: '2026-12',
+    reservationId: 'missing-reservation',
+    state: 'settled',
+    reservedRequests: 10,
+    actualRequests: 5,
+    monthlyLimit: 100,
+    safetyBuffer: 10,
+    createdAt: '2026-12-06T00:00:00.000Z',
+    settledAt: '2026-12-06T00:01:00.000Z',
+  } as const;
+  assert.throws(() => calculateReservedUsage([invalidSettlement], '2026-12'), /no reservation/);
+  const root = await mkdtemp(path.join(os.tmpdir(), 'afterpool-budget-'));
+  try {
+    await mkdir(path.join(root, 'collection-runs'), { recursive: true });
+    await writeFile(path.join(root, 'collection-runs', '2026-12.jsonl'), '{}\\n');
+    await assert.rejects(readMonthlyRequestUsage(root, '2026-12', false), /refusing to assume zero/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test('publication reports no changes, conflicts, and successful commit summaries', async () => {
