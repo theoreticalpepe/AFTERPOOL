@@ -124,6 +124,8 @@ data/
 
 ### GitHub Actions setup
 
+**Collection is disabled by default.** Both collection workflows require the repository Actions variable `AFTERPOOL_ENABLE_COLLECTION` to equal the exact string `true`; otherwise their reserve jobs are skipped, including scheduled and manual runs. Keep this variable unset/false until the account allowance and current-month usage have been reconciled, the monthly budget has been bootstrapped and published to the `data` branch, and the API secret is configured. Set it to `true` only when deliberately enabling live collection.
+
 1. Add `COINGECKO_API_KEY` as a repository Actions secret. It is exposed only to the collection step.
 2. The reserve and publication jobs require `contents: write`; the collection job only has `contents: read`. Checkout does not persist its token in Git configuration.
 3. Optional repository Actions variables tune the workload: `AFTERPOOL_MONTHLY_REQUEST_LIMIT` (conservative unverified default `1000`), `AFTERPOOL_REQUEST_SAFETY_BUFFER` (conservative unverified default `500`), `AFTERPOOL_MAX_RETRIES` (`2`, maximum `10`), `AFTERPOOL_DISCOVERY_MAX_PAGES` (`10`), `AFTERPOOL_POOL_REFRESH_CAP` (`25`), and `AFTERPOOL_OHLCV_MAX_POOLS` (`25`). The defaults are deliberately not a claim about the account's real allowance. Before live schedules, reconcile the account plan and available usage, set repository variables to the exact configured allowance minus an explicit safety buffer, and add the API key secret.
