@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   reserve:
+    if: ${{ github.event_name != 'schedule' || vars.AFTERPOOL_ENABLE_SCHEDULED_COLLECTION == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
