@@ -22,6 +22,8 @@ concurrency:
 
 jobs:
   reserve:
+    # Safety gate: scheduled and manual collection remain inert until explicitly enabled.
+    if: vars.AFTERPOOL_ENABLE_COLLECTION == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
