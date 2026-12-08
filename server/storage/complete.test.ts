@@ -276,7 +276,7 @@ test('invalid request-budget ledger and uninitialized historical usage fail clos
   const root = await mkdtemp(path.join(os.tmpdir(), 'afterpool-budget-'));
   try {
     await mkdir(path.join(root, 'collection-runs'), { recursive: true });
-    await writeFile(path.join(root, 'collection-runs', '2026-12.jsonl'), '{}\\n');
+    await writeFile(path.join(root, 'collection-runs', '2026-12.jsonl'), '{}\n');
     await assert.rejects(readMonthlyRequestUsage(root, '2026-12', false), /refusing to assume zero/);
   } finally {
     await rm(root, { recursive: true, force: true });
