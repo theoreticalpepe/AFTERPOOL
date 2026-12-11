@@ -590,3 +590,32 @@ test('publication deduplicates a non-canonical existing monthly bootstrap by can
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test('publication force-stages validated data partitions when the repository ignores data/', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'afterpool-publish-ignored-data-'));
+  try {
+    const { remote, seed } = await createRemote(root);
+    await writeFile(path.join(seed, '.gitignore'), 'data/\\n');
+    await git(['add', '.gitignore'], seed);
+    await git(['commit', '-m', 'Ignore generated data in application checkout'], seed);
+    await git(['push', 'origin', 'HEAD:refs/heads/data'], seed);
+
+    const repositoryDir = path.join(root, 'repo');
+    const candidate = path.join(root, 'candidate');
+    await mkdir(repositoryDir);
+    await mkdir(candidate);
+    await writeCandidate(candidate);
+
+    const result = await new GitDataPublisher({
+      repositoryDir,
+      candidateDataDir: candidate,
+      remoteUrl: remote,
+    }).publish('Publish validated research data');
+    assert.equal(result.status, 'published', JSON.stringify(result));
+    const published = (await git(['--git-dir', remote, 'show', 'data:data/pools/2026-12.jsonl'])).stdout;
+    assert.match(published, /new-run/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
