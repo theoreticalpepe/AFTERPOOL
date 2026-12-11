@@ -547,7 +547,7 @@ test('publication deduplicates a non-canonical existing monthly bootstrap by can
     // Simulate the original ledger's insertion-order JSON rather than canonical sorted keys.
     await writeFile(
       path.join(budgetDirectory, '2026-12.jsonl'),
-      `${JSON.stringify(bootstrap)}\\n`,
+      `${JSON.stringify(bootstrap)}\n`,
     );
     await git(['add', 'data/request-budget'], seed);
     await git(['commit', '-m', 'Add reconciled monthly budget bootstrap'], seed);
