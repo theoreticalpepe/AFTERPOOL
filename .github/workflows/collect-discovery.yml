@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - ".github/workflows/collect-discovery.yml"
+      - "server/publication.ts"
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
