@@ -152,7 +152,7 @@ function App() {
   const [ohlcv, setOhlcv] = useState<OhlcvResponse | null>(null);
   const [ohlcvLoading, setOhlcvLoading] = useState(false);
   const [ohlcvError, setOhlcvError] = useState<string | null>(null);
-  const [inactivityHours, setInactivityHours] = useState(24);
+  
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -290,8 +290,6 @@ function App() {
               loading={ohlcvLoading}
               error={ohlcvError}
               detailError={detailError}
-              inactivityHours={inactivityHours}
-              setInactivityHours={setInactivityHours}
               onBack={() => setSelected(null)}
             />
           ) : section === 'overview' ? (
@@ -541,7 +539,7 @@ function ReportsPage({ markets, cohorts, reportableMarkets, activeRate, loading,
             <div className="methodology-grid">
               <div><strong>Measurable activity</strong><p>Both 24-hour buy and sell counts are present. A market is active in this snapshot if those counts sum to more than zero.</p></div>
               <div><strong>Declining activity</strong><p>Only surfaced in a detail view when at least six daily OHLCV candles exist and mean volume in the latest three is at least 40% lower than the preceding three.</p></div>
-              <div><strong>Inactive under rule</strong><p>Only available in detail when OHLCV observations span at least seven days and the latest trade candle is older than the selected inactivity threshold.</p></div>
+              <div><strong>Inactive under rule</strong><p>Not inferred from OHLCV timestamps: candle start time is not the exact last-trade time, and no-swap intervals may be omitted.</p></div>
               <div><strong>Liquidity persistence</strong><p>Not calculated. The provider returns a current reserve snapshot, not historical reserve observations.</p></div>
                 <div><strong>Market Afterlife Index</strong><p>Experimental only: 40% 24-hour activity persistence, 30% OHLCV volume consistency, and 30% trend persistence. It requires six candles and both swap counts. It is not scientifically validated.</p></div>
             </div>
@@ -563,14 +561,12 @@ function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, last
   loading: boolean;
   error: string | null;
   detailError: string | null;
-  inactivityHours: number;
-  setInactivityHours: (value: number) => void;
   onBack: () => void;
 }) {
   const completeness = dataCompleteness(market);
   const afterlife = afterlifeIndex(market, candles);
   const activityCount = market.buys24h !== null && market.sells24h !== null ? market.buys24h + market.sells24h : null;
-  const researchStatus = marketResearchStatus(candles, inactivityHours);
+  const researchStatus = marketResearchStatus(candles);
   const trend = candleActivityTrend(candles);
   const chartData = candles.map((candle) => ({ ...candle, label: formatDate(candle.timestamp) }));
   return (
@@ -641,9 +637,8 @@ function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, last
           ) : (
             <p className="rule-explanation">Requires at least six OHLCV candles plus reported 24-hour buy and sell counts. This is not a validated prediction or market-quality rating.</p>
           )}
-          <div className="rule-control"><label htmlFor="inactivity-threshold">Inactivity threshold</label><div className="select-wrap"><select id="inactivity-threshold" value={inactivityHours} onChange={(event) => setInactivityHours(Number(event.target.value))}><option value={24}>24 hours</option><option value={48}>48 hours</option><option value={72}>72 hours</option></select><ChevronDown size={14} /></div></div>
           <StatusTag status={researchStatus} />
-          <p className="rule-explanation">{statusExplanation(researchStatus, inactivityHours, trend)}</p>
+          <p className="rule-explanation">{statusExplanation(researchStatus, trend)}</p>
           <div className="summary-separator" />
           <div className="research-line"><span>OHLCV observation window</span><strong>{candles.length ? `${formatDate(candles[0]!.timestamp)} — ${formatDate(candles[candles.length - 1]!.timestamp)}` : 'Unavailable'}</strong></div>
           <div className="research-line"><span>Recent volume trend</span><strong>{trend === null ? 'Insufficient candles' : `${trend > 0 ? '+' : ''}${trend.toFixed(1)}%`}</strong></div>
@@ -665,15 +660,9 @@ function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, last
   );
 }
 
-function statusExplanation(status: ReturnType<typeof marketResearchStatus>, threshold: number, trend: number | null) {
-  if (status === 'Active') {
-    return trend !== null && trend <= -40
-      ? `Most recent candle is within ${threshold}h. Volume trend has not met the declining rule; activity remains observed under the current threshold.`
-      : `Latest OHLCV candle is within the selected ${threshold}-hour threshold. This confirms recent recorded swaps only.`;
-  }
-  if (status === 'Declining activity') return 'Mean daily volume for the latest three candles is at least 40% lower than the preceding three. This is a descriptive short-window comparison, not a forecast.';
-  if (status === 'Inactive under rule') return `No candle was recorded within ${threshold}h, and the OHLCV series spans at least 7 days. The provider omits no-swap intervals; this rule describes available observations only.`;
-  return 'Not enough OHLCV observations to apply the selected inactivity or declining-activity rules. Missing candles are not filled with invented values.';
+function statusExplanation(status: ReturnType<typeof marketResearchStatus>, trend: number | null) {
+  if (status === 'Declining activity') return 'Mean volume in the latest three returned candles is at least 40% lower than the preceding three. This is descriptive, not a forecast.';
+  return 'Current activity or inactivity cannot be established from candle timestamps. The provider omits no-swap intervals and does not supply an exact last-trade time here.';
 }
 
 function AddressChip({ label, value }: { label: string; value: string | null }) {
