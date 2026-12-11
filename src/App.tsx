@@ -541,7 +541,7 @@ function ReportsPage({ markets, cohorts, reportableMarkets, activeRate, loading,
               <div><strong>Declining activity</strong><p>Only surfaced in a detail view when at least six daily OHLCV candles exist and mean volume in the latest three is at least 40% lower than the preceding three.</p></div>
               <div><strong>Inactive under rule</strong><p>Not inferred from OHLCV timestamps: candle start time is not the exact last-trade time, and no-swap intervals may be omitted.</p></div>
               <div><strong>Liquidity persistence</strong><p>Not calculated. The provider returns a current reserve snapshot, not historical reserve observations.</p></div>
-                <div><strong>Market Afterlife Index</strong><p>Experimental only: 40% 24-hour activity persistence, 30% OHLCV volume consistency, and 30% trend persistence. It requires six candles and both swap counts. It is not scientifically validated.</p></div>
+                <div><strong>Market Afterlife Index</strong><p>Experimental descriptive composite: 40% current 24-hour activity signal, 30% share of returned daily intervals with positive volume, and 30% short-window volume trend category. It requires six daily intervals and reported swap counts. It is not a validated survival model.</p></div>
             </div>
             <div className="methodology-note"><ShieldAlert size={15} /><span>These descriptive rules are not validated survival models and provide no safety, legitimacy, or investment assessment.</span></div>
           </section>
