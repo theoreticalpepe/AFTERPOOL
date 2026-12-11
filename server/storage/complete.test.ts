@@ -120,6 +120,10 @@ test('persistent integration preserves separate-run snapshots and collection-run
     assert.equal(snapshotRecords[0]?.identicalToPreviousRun, false);
     assert.equal(snapshotRecords[1]?.identicalToPreviousRun, true);
     assert.equal(snapshotRecords[0]?.payloadHash, snapshotRecords[1]?.payloadHash);
+    assert.equal(snapshotRecords[0]?.tokenName, 'Test');
+    assert.equal(snapshotRecords[0]?.symbol, 'TEST');
+    assert.equal(snapshotRecords[0]?.tokenAddress, 'TOKEN1');
+    assert.equal(snapshotRecords[0]?.dex, 'Test DEX');
 
     const runs = await readJsonl(path.join(root, 'collection-runs', '2026-12.jsonl'));
     assert.equal(runs.length, 2);
