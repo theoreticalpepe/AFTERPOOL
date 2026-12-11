@@ -1,12 +1,6 @@
 name: AFTERPOOL Discovery and Snapshots
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/collect-discovery.yml"
-      - "server/publication.ts"
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
@@ -76,7 +70,7 @@ jobs:
         id: reserve
         env:
           GH_TOKEN: ${{ github.token }}
-        run: npm run reserve-data -- ${{ github.event_name == 'schedule' && 'discovery_snapshots' || inputs.mode || 'full' }}
+        run: npm run reserve-data -- ${{ github.event_name == 'schedule' && 'discovery_snapshots' || inputs.mode || 'discovery' }}
       - name: Preserve reserved dataset for collection
         uses: actions/upload-artifact@v4
         with:
@@ -125,7 +119,7 @@ jobs:
         env:
           CG_PRO_API_KEY: ${{ secrets.CG_PRO_API_KEY || secrets.COINGECKO_PRO_API_KEY }}
           CG_DEMO_API_KEY: ${{ secrets.CG_DEMO_API_KEY || secrets.COINGECKO_DEMO_API_KEY || secrets.COINGECKO_API_KEY }}
-        run: npm run collect -- ${{ github.event_name == 'schedule' && 'discovery_snapshots' || inputs.mode || 'full' }}
+        run: npm run collect -- ${{ github.event_name == 'schedule' && 'discovery_snapshots' || inputs.mode || 'discovery' }}
       - name: Preserve collection candidate
         id: preserve
         if: always()
