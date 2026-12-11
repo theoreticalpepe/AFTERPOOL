@@ -43,23 +43,12 @@ export function candleActivityTrend(candles: Candle[]) {
   return ((recentAverage - earlierAverage) / earlierAverage) * 100;
 }
 
-export function marketResearchStatus(candles: Candle[], inactivityHours: number, now = Date.now()): ResearchStatus {
-  if (!candles.length) return 'Insufficient data';
-  const ordered = [...candles].sort((a, b) => a.timestamp - b.timestamp);
-  const oldest = ordered[0]!;
-  const observationDays = (ordered[ordered.length - 1]!.timestamp - oldest.timestamp) / 86_400_000;
-  if (observationDays < 7) return 'Insufficient data';
-
-  // GeckoTerminal is requested with include_empty_intervals=true. Use the most
-  // recent positive-volume daily interval, not merely the newest candle (which
-  // may be an explicitly returned zero-volume interval).
-  const lastReportedVolume = [...ordered].reverse().find((candle) => candle.volumeUsd > 0);
-  if (!lastReportedVolume) return 'No recent reported volume';
-  const hoursSinceReportedVolume = (now - lastReportedVolume.timestamp) / 3_600_000;
-  if (hoursSinceReportedVolume > inactivityHours) return 'No recent reported volume';
-
-  const change = candleActivityTrend(ordered);
-  return change !== null && change <= -40 ? 'Declining activity' : 'Active';
+export function marketResearchStatus(candles: Candle[]): ResearchStatus {
+  // GeckoTerminal OHLCV timestamps identify candle intervals, not exact last-trade times.
+  // Missing intervals are omitted, so a candle timestamp cannot prove current activity or inactivity.
+  if (candles.length < 6) return 'Insufficient data';
+  const change = candleActivityTrend(candles);
+  return change !== null && change <= -40 ? 'Declining activity' : 'Insufficient data';
 }
 
 export function dataCompleteness(market: Market) {
