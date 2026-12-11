@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: afterpool-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: afterpool-ci-v2-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   verify:
