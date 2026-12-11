@@ -136,15 +136,15 @@ test('afterlife index requires enough data and applies the documented weights', 
   assert.equal(marketResearchStatus(old), 'Insufficient data');
 });
 
-test('declining label needs six candles and a recent last observation', () => {
+test('declining label needs six candles, seven days of coverage, and recent reported volume', () => {
   const now = 1_800_000_000_000;
-  const candles: Candle[] = Array.from({ length: 6 }, (_, index) => ({
-    timestamp: now - (5 - index) * 86_400_000 - (index === 5 ? 3_600_000 : 0),
+  const candles: Candle[] = Array.from({ length: 8 }, (_, index) => ({
+    timestamp: now - (7 - index) * 86_400_000 - (index === 7 ? 3_600_000 : 0),
     open: 1,
     high: 1,
     low: 1,
     close: 1,
-    volumeUsd: index < 3 ? 100 : 50,
+    volumeUsd: index < 3 ? 100 : index < 6 ? 50 : 50,
   }));
   assert.equal(marketResearchStatus(candles, 24, now), 'Declining activity');
   assert.equal(marketResearchStatus([], 24, now), 'Insufficient data');
