@@ -9,7 +9,7 @@ async function readPartitionKind(kind) {
   const directory = path.join(dataRoot, kind);
   let names;
   try {
-    names = (await readdir(directory)).filter((name) => /^\\d{4}-(0[1-9]|1[0-2])\\.jsonl$/.test(name)).sort();
+    names = (await readdir(directory)).filter((name) => /^\d{4}-(0[1-9]|1[0-2])\.jsonl$/.test(name)).sort();
   } catch (error) {
     if (error && typeof error === 'object' && error.code === 'ENOENT') return [];
     throw error;
@@ -19,7 +19,7 @@ async function readPartitionKind(kind) {
   for (const name of names) {
     const filePath = path.join(directory, name);
     const text = await readFile(filePath, 'utf8');
-    const lines = text.split('\\n').filter((line) => line.trim().length > 0);
+    const lines = text.split('\n').filter((line) => line.trim().length > 0);
     const partitionRecords = lines.map((line, index) => {
       try {
         return JSON.parse(line);
