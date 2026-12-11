@@ -144,7 +144,7 @@ export class GitDataPublisher {
         const status = await runner('git', ['status', '--porcelain'], { cwd: cloneDir });
         if (status.stdout.trim() === '') return { status: 'no_changes', branch: 'data' };
 
-        await runner('git', ['add', '--all', 'data'], { cwd: cloneDir });
+        await runner('git', ['add', '-f', '--all', 'data'], { cwd: cloneDir });
         const staged = await runner('git', ['diff', '--cached', '--name-only'], { cwd: cloneDir });
         if (staged.stdout.trim().split('\n').some((file) => file && !file.startsWith('data/'))) {
           return { status: 'validation_failed', branch: 'data', reason: 'Publication attempted to stage files outside data/.' };
