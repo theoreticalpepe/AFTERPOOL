@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T13:58:13.333Z",
+  "generatedAt": "2026-12-11T13:59:12.645Z",
   "publicationCommitSha": null,
   "partitionHashes": {
-    "pools/2026-12.jsonl": "77125c2a212ed3cecb1ed4dcfc456339481d79e5a278c39649313176363ac506",
-    "discovery-observations/2026-12.jsonl": "349e859b19b2e5bd099b564dacfed2832960caf5588b27135d688b9ae8e21bf2",
-    "market-observations/2026-12.jsonl": "345c30c0ced78edfd95abcc3943bb86cc88e2aad0889ff8fad18f9ebcb9fcc93",
+    "pools/2026-12.jsonl": "f6bd0907e27b11bbfcfe5a3804baa2eaead96ae5ce5c0186bbe623e84771c7aa",
+    "discovery-observations/2026-12.jsonl": "04d7e4768c6542f4ba6832967ba306d129bd70bd65f8e155a81f7f98e2401020",
+    "market-observations/2026-12.jsonl": "91ac17f6204e5182ed1715f4bff08fc9905d5456c186be84dd12b7ad255f5f0b",
     "ohlcv-candles/2026-12.jsonl": "1d02f6a7771f6756f2bbfb7a8989e1c11c3cd222260d6b7b9c8b622a52f438ff",
-    "liquidity-observations/2026-12.jsonl": "15658eec8c7400370b54e81adb7873aa8c821e3c517cf5fa709f0a9be170e6f1",
-    "collection-runs/2026-12.jsonl": "3ca7afb6d4927478848d0ae3ccbdf9386f4e17596f643f28027151a21ee986fa",
-    "request-budget/2026-12.jsonl": "ce3141f8727aaa984f8798ae7537615948f22cab2cdc97440a997419123a6eb2"
+    "liquidity-observations/2026-12.jsonl": "588a8509ac443535cb242a1ac4237b099399c6c031d5e2c8a91943e9b9b56f06",
+    "collection-runs/2026-12.jsonl": "6f0389406897dbfe521e75bcd77ed6f4b2a08f87f7c78496dcbca5944224caac",
+    "request-budget/2026-12.jsonl": "1b0018f11736696603aac8108914c7275b8f20465c7d4c49aad2cb89df71b7bd"
   },
   "rowCounts": {
-    "pools/2026-12.jsonl": 199,
-    "discovery-observations/2026-12.jsonl": 200,
-    "market-observations/2026-12.jsonl": 25,
+    "pools/2026-12.jsonl": 377,
+    "discovery-observations/2026-12.jsonl": 400,
+    "market-observations/2026-12.jsonl": 50,
     "ohlcv-candles/2026-12.jsonl": 25,
-    "liquidity-observations/2026-12.jsonl": 25,
-    "collection-runs/2026-12.jsonl": 4,
-    "request-budget/2026-12.jsonl": 10
+    "liquidity-observations/2026-12.jsonl": 50,
+    "collection-runs/2026-12.jsonl": 5,
+    "request-budget/2026-12.jsonl": 11
   }
 }
