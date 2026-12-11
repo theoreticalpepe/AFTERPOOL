@@ -122,6 +122,13 @@ export async function persistCollectionRun(
       snapshotStatus: 'success',
       identicalToPreviousRun,
       payloadHash,
+      poolName: snapshot.market.poolName,
+      tokenName: snapshot.market.tokenName,
+      symbol: snapshot.market.symbol,
+      tokenAddress: snapshot.market.tokenAddress,
+      quoteSymbol: snapshot.market.quoteSymbol,
+      quoteTokenAddress: snapshot.market.quoteTokenAddress,
+      dex: snapshot.market.dex,
     };
     add('market-observations', record);
     const liquidityRecord: LiquidityObservationRecord = {
