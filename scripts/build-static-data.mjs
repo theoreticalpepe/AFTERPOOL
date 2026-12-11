@@ -103,6 +103,10 @@ const markets = [...snapshotsByAddress.values()]
   })
   .sort((left, right) => (right.volume24hUsd ?? -1) - (left.volume24hUsd ?? -1));
 
+if (poolRecords.length === 0 || discoveryRecords.length === 0 || snapshots.length === 0) {
+  throw new Error('Persisted data branch has no complete pool-discovery and market-snapshot dataset.');
+}
+
 const latestCandles = latestBy(
   candleRevisions.filter((record) => record.recordType === 'ohlcv_candle_revision'),
   (record) => record.network === 'solana' && record.poolAddress
