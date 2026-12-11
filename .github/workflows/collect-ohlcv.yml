@@ -58,6 +58,19 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Verify CoinGecko API credential is available
+        env:
+          CG_PRO_API_KEY: ${{ secrets.CG_PRO_API_KEY || secrets.COINGECKO_PRO_API_KEY }}
+          CG_DEMO_API_KEY: ${{ secrets.CG_DEMO_API_KEY || secrets.COINGECKO_DEMO_API_KEY || secrets.COINGECKO_API_KEY }}
+        run: |
+          if [ -n "$CG_PRO_API_KEY" ]; then
+            echo "CoinGecko Pro credential is configured."
+          elif [ -n "$CG_DEMO_API_KEY" ]; then
+            echo "CoinGecko Demo credential is configured."
+          else
+            echo "::error::No supported CoinGecko Actions secret is available. No API requests were made."
+            exit 1
+          fi
       - name: Reserve the monthly request budget
         id: reserve
         env:
@@ -109,7 +122,8 @@ jobs:
       - name: Collect daily OHLCV
         id: collect
         env:
-          CG_DEMO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          CG_PRO_API_KEY: ${{ secrets.CG_PRO_API_KEY || secrets.COINGECKO_PRO_API_KEY }}
+          CG_DEMO_API_KEY: ${{ secrets.CG_DEMO_API_KEY || secrets.COINGECKO_DEMO_API_KEY || secrets.COINGECKO_API_KEY }}
         run: npm run collect -- ${{ github.event_name == 'schedule' && 'ohlcv' || inputs.mode || 'ohlcv' }}
       - name: Preserve collection candidate
         id: preserve
