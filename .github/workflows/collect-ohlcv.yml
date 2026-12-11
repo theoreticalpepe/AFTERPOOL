@@ -19,7 +19,8 @@ on:
           - ohlcv
           - full
 
-permissions: {}
+permissions:
+  actions: read
 
 concurrency:
   group: afterpool-data-publication-v2
