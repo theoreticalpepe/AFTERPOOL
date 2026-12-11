@@ -1,12 +1,6 @@
 name: AFTERPOOL Daily OHLCV
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/collect-ohlcv.yml"
-      - "server/publication.ts"
   schedule:
     - cron: '37 18 * * *'
   workflow_dispatch:
