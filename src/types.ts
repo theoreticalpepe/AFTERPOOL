@@ -10,6 +10,7 @@ export type Market = {
   quoteTokenAddress: string | null;
   dex: string | null;
   poolCreatedAt: string | null;
+  firstSeenAt?: string | null;
   priceUsd: number | null;
   volume24hUsd: number | null;
   reserveUsd: number | null;
