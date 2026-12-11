@@ -85,9 +85,9 @@ test('afterlife index requires enough data and applies documented component weig
   };
   assert.deepEqual(afterlifeIndex(completeMarket, candles), {
     value: 79,
-    activityPersistence: 100,
+    activitySignal: 100,
     tradingConsistency: 100,
-    trendPersistence: 30,
+    trendCategory: 30,
     dataCompleteness: 100,
     evidenceCoverage: 60,
     confidence: 'limited',
