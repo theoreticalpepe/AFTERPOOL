@@ -408,6 +408,13 @@ function canonicalSnapshotPayload(market: CollectionRunSummary['snapshots'][numb
     reserveUsd: market.reserveUsd,
     buys24h: market.buys24h,
     sells24h: market.sells24h,
+    poolName: market.poolName,
+    tokenName: market.tokenName,
+    symbol: market.symbol,
+    tokenAddress: market.tokenAddress,
+    quoteSymbol: market.quoteSymbol,
+    quoteTokenAddress: market.quoteTokenAddress,
+    dex: market.dex,
   };
 }
 
