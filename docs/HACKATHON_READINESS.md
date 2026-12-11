@@ -36,7 +36,7 @@ AFTERPOOL is designed around those distinctions.
 - **No 24h swaps:** both counts are available and sum to zero. This describes the provider's reported 24-hour window only.
 - **Insufficient data:** required counts or history are missing.
 - **Declining activity:** with at least six daily intervals, mean volume across the latest three intervals is at least 40% below the preceding three.
-- **No recent reported volume:** daily OHLCV history spans at least seven days and the latest positive-volume daily interval is older than the selected threshold. This is not proof that the pool is dead or permanently inactive.
+- **Current activity/inactivity:** not inferred from candle timestamps. A daily interval start is not the exact last-trade time, and no-swap intervals may be omitted. Without a provider-supplied last-trade timestamp, the status remains insufficient evidence.
 - **Cohort:** pools grouped by provider-reported pool creation date in UTC. It is not an original token-launch cohort.
 - **Evidence coverage:** a descriptive blend of populated market fields and OHLCV depth; it is not confidence in future performance.
 - **Market Afterlife Index:** experimental descriptive composite, not scientifically validated or predictive. Its components and weights are visible in the app and README.
@@ -57,7 +57,7 @@ AFTERPOOL is designed around those distinctions.
 2. Open **Markets**. Select a pool with available metadata and explain that pool, token, and DEX identifiers come from provider records; absent metadata stays unavailable.
 3. Open the market detail. Show the OHLCV history, latest snapshot activity, data completeness, and the separation between provider pool creation time and AFTERPOOL first-seen time.
 4. Explain the trend rule: compare the latest three daily intervals with the preceding three; this is descriptive, not predictive.
-5. Show **No recent reported volume** only when the seven-day evidence gate is satisfied. Explain why this is not a claim of permanent inactivity.
+5. Explain why AFTERPOOL does not infer current inactivity from daily candle timestamps; show the insufficient-evidence state when exact last-trade timing is unavailable.
 6. Open **Cohorts** and point out that grouping uses provider pool creation date, not token launch date; activity percentages use only markets with both swap counts.
 7. Finish on the methodology and limitations. Emphasize that repeated collection, append-only records, request-budget controls, and explicit gaps are the core research contribution.
 
