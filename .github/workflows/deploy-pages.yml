@@ -1,9 +1,15 @@
-name: Deploy public demo preview
+name: Deploy public research observatory
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - AFTERPOOL Discovery and Snapshots
+      - AFTERPOOL Daily OHLCV
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -16,10 +22,19 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout application source
         uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Checkout persisted research data
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data-source
+          fetch-depth: 1
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -27,10 +42,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Build static demo
+      - name: Build public persisted dataset
+        run: node scripts/build-static-data.mjs data-source/data public/live-data.json
+      - name: Build static research observatory
         run: npm run build
         env:
-          VITE_STATIC_DEMO: 'true'
+          VITE_STATIC_LIVE: 'true'
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
