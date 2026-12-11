@@ -92,6 +92,7 @@ const markets = [...snapshotsByAddress.values()]
       dex: null,
       // Preserve the provider's creation timestamp separately from AFTERPOOL first-seen time.
       poolCreatedAt: typeof pool?.providerPoolCreatedAt === 'string' ? pool.providerPoolCreatedAt : null,
+      firstSeenAt: typeof pool?.firstSeenAt === 'string' ? pool.firstSeenAt : null,
       priceUsd: typeof snapshot.priceUsd === 'number' ? snapshot.priceUsd : null,
       volume24hUsd: typeof snapshot.volumeH24Usd === 'number' ? snapshot.volumeH24Usd : null,
       reserveUsd: typeof snapshot.reserveUsd === 'number' ? snapshot.reserveUsd : null,
