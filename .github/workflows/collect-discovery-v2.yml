@@ -1,0 +1,112 @@
+name: AFTERPOOL Discovery and Snapshots
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/collect-discovery-v2.yml"
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Collection mode
+        required: true
+        default: discovery
+        type: choice
+        options:
+          - discovery
+          - snapshots
+          - full
+
+run-name: AFTERPOOL discovery · ${{ github.event_name }} · ${{ github.run_number }}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: afterpool-data-publication-v2
+  cancel-in-progress: false
+
+jobs:
+  collect_and_publish:
+    name: Reserve, collect, and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AFTERPOOL_DATA_DIR: ${{ runner.temp }}/afterpool-data
+      AFTERPOOL_MONTHLY_REQUEST_LIMIT: ${{ vars.AFTERPOOL_MONTHLY_REQUEST_LIMIT || '1000' }}
+      AFTERPOOL_REQUEST_SAFETY_BUFFER: ${{ vars.AFTERPOOL_REQUEST_SAFETY_BUFFER || '500' }}
+      AFTERPOOL_MAX_RETRIES: ${{ vars.AFTERPOOL_MAX_RETRIES || '2' }}
+      AFTERPOOL_DISCOVERY_MAX_PAGES: ${{ vars.AFTERPOOL_DISCOVERY_MAX_PAGES || '10' }}
+      AFTERPOOL_POOL_REFRESH_CAP: ${{ vars.AFTERPOOL_POOL_REFRESH_CAP || '25' }}
+      AFTERPOOL_OHLCV_MAX_POOLS: ${{ vars.AFTERPOOL_OHLCV_MAX_POOLS || '25' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Reserve monthly request budget
+        id: reserve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npm run reserve-data -- ${{ github.event_name == 'schedule' && 'discovery_snapshots' || inputs.mode || 'discovery' }}
+      - name: Collect Solana market observations
+        id: collect
+        if: steps.reserve.outputs.status == 'reserved'
+        env:
+          CG_DEMO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          AFTERPOOL_BUDGET_RESERVATION_ID: ${{ steps.reserve.outputs.run_id }}
+          AFTERPOOL_REQUESTS_USED_BEFORE_RUN: ${{ steps.reserve.outputs.requests_used_before_run }}
+        run: npm run collect -- ${{ github.event_name == 'schedule' && 'discovery_snapshots' || inputs.mode || 'discovery' }}
+      - name: Record confirmed collection failure
+        if: always() && steps.reserve.outputs.status == 'reserved' && steps.collect.outcome != 'success'
+        env:
+          COLLECT_JOB_RESULT: ${{ steps.collect.outcome }}
+        run: npm run record-workflow-gap -- confirmed_workflow_failure
+      - name: Publish reserved data and collection results
+        id: publish
+        if: always() && steps.reserve.outputs.status == 'reserved'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AFTERPOOL_PUBLISH_MESSAGE: 'AFTERPOOL: discovery and snapshots'
+        run: npm run publish-data -- "$AFTERPOOL_DATA_DIR"
+      - name: Verify end-to-end result
+        if: always()
+        env:
+          RESERVATION_STATUS: ${{ steps.reserve.outputs.status }}
+          RESERVATION_RESULT: ${{ steps.reserve.outcome }}
+          COLLECTION_RESULT: ${{ steps.collect.outcome }}
+          COLLECTION_STATUS: ${{ steps.collect.outputs.status }}
+          PUBLISH_RESULT: ${{ steps.publish.outcome }}
+        run: |
+          if [ "$RESERVATION_RESULT" != "success" ]; then
+            echo "Budget reservation failed before collection."
+            exit 1
+          fi
+          if [ "$RESERVATION_STATUS" = "skipped_due_to_budget" ]; then
+            echo "Collection skipped by the configured monthly safety limit."
+            exit 1
+          fi
+          if [ "$RESERVATION_STATUS" != "reserved" ]; then
+            echo "No valid monthly budget reservation was created."
+            exit 1
+          fi
+          if [ "$COLLECTION_RESULT" != "success" ] || [ "$COLLECTION_STATUS" != "success" ]; then
+            echo "Collection did not complete successfully (status: ${COLLECTION_STATUS:-failed})."
+            exit 1
+          fi
+          if [ "$PUBLISH_RESULT" != "success" ]; then
+            echo "Data publication did not complete."
+            exit 1
+          fi
+          echo "AFTERPOOL discovery collection and publication succeeded."
