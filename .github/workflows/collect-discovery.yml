@@ -128,7 +128,6 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
-    env:
     steps:
       - uses: actions/checkout@v4
         with:
