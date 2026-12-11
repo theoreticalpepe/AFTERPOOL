@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { calculateReservedUsage } from './budget.js';
+import { canonicalizeJson } from './storage/jsonl.js';
 import { generateManifest, writeManifest } from './storage/manifest.js';
 import { parseJsonl, serializeJsonl, sha256 } from './storage/jsonl.js';
 import type {
@@ -229,8 +230,16 @@ async function mergeCandidate(candidateDir: string, destinationDir: string): Pro
       const targetPath = path.join(destinationDir, directory, fileName);
       await fs.mkdir(path.dirname(targetPath), { recursive: true });
       const existingRecords = await readPartition(targetPath);
-      const existingLines = new Set(existingRecords.map((record) => JSON.stringify(record)));
-      const appended = incomingRecords.filter((record) => !existingLines.has(JSON.stringify(record)));
+      const existingLines = new Set(
+        existingRecords.map((record) => JSON.stringify(canonicalizeJson(record))),
+      );
+      const appended: JsonlRecord[] = [];
+      for (const record of incomingRecords) {
+        const identity = JSON.stringify(canonicalizeJson(record));
+        if (existingLines.has(identity)) continue;
+        existingLines.add(identity);
+        appended.push(record);
+      }
       if (appended.length === 0) return;
       await fs.appendFile(targetPath, serializeJsonl(appended), { encoding: 'utf8', mode: 0o600 });
     });
