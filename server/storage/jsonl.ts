@@ -260,6 +260,15 @@ export function validateRecord(value: unknown): asserts value is JsonlRecord {
     }
     if (record.snapshotStatus !== 'success') throw new Error('Market snapshot status is invalid.');
     for (const field of [
+      'poolName', 'tokenName', 'symbol', 'tokenAddress',
+      'quoteSymbol', 'quoteTokenAddress', 'dex',
+    ]) {
+      if (record[field] !== undefined && record[field] !== null
+        && (typeof record[field] !== 'string' || record[field].trim() === '')) {
+        throw new Error(`Market snapshot ${field} must be a non-empty string or null.`);
+      }
+    }
+    for (const field of [
       'priceUsd', 'volumeM5Usd', 'volumeM15Usd', 'volumeM30Usd',
       'volumeH1Usd', 'volumeH6Usd', 'volumeH24Usd', 'reserveUsd',
       'buysM5', 'sellsM5', 'buysM15', 'sellsM15', 'buysH24', 'sellsH24',
