@@ -619,7 +619,7 @@ function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, last
       </section>
       <div className="detail-lower-grid">
         <section className="panel research-panel">
-          <div className="panel-heading"><div><div className="eyebrow">AFTERLIFE OBSERVATIONS</div><h2>Activity persistence</h2></div><Waves size={17} className="text-muted" /></div>
+          <div className="panel-heading"><div><div className="eyebrow">AFTERLIFE OBSERVATIONS</div><h2>Experimental market signals</h2></div><Waves size={17} className="text-muted" /></div>
           <div className="afterlife-index">
             <div>
               <span className="afterlife-label">Market Afterlife Index</span>
@@ -629,9 +629,9 @@ function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, last
           </div>
           {afterlife ? (
             <div className="afterlife-components">
-              <span>Activity <strong>{afterlife.activityPersistence}%</strong></span>
-              <span>Trading consistency <strong>{afterlife.tradingConsistency}%</strong></span>
-              <span>Trend <strong>{afterlife.trendPersistence}%</strong></span>
+              <span>24h activity signal <strong>{afterlife.activitySignal}%</strong></span>
+              <span>Positive-volume intervals <strong>{afterlife.tradingConsistency}%</strong></span>
+              <span>Trend category <strong>{afterlife.trendCategory}%</strong></span>
               <span>Evidence coverage <strong>{afterlife.evidenceCoverage}%</strong></span>
             </div>
           ) : (
