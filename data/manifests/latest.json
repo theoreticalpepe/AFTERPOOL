@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T19:48:47.241Z",
+  "generatedAt": "2026-12-11T19:59:17.642Z",
   "publicationCommitSha": null,
   "partitionHashes": {
     "pools/2026-12.jsonl": "f6bd0907e27b11bbfcfe5a3804baa2eaead96ae5ce5c0186bbe623e84771c7aa",
@@ -10,7 +10,7 @@
     "liquidity-observations/2026-12.jsonl": "46e9d93aa3115cca2500c358b424d242d0259e9fa5f3c63d921b67441192c5b2",
     "collection-runs/2026-12.jsonl": "f248b2200d0e09bfd7b092ac5984b00c824dc19bf0c001ed49045d9eaeaac2ec",
     "collection-gaps/2026-12.jsonl": "9b57fc873042a6f982f1385765c95449069934c9bdc93a68a6eba53f8e993a5b",
-    "request-budget/2026-12.jsonl": "96f26561367f3b132334692a5137d1b1228378913ef183a263e1479ecd131d0e"
+    "request-budget/2026-12.jsonl": "031ff1296a408e0bf4eea644350c0d6d52173f9133dd861f6b85a841cfe48ad9"
   },
   "rowCounts": {
     "pools/2026-12.jsonl": 377,
@@ -20,6 +20,6 @@
     "liquidity-observations/2026-12.jsonl": 73,
     "collection-runs/2026-12.jsonl": 6,
     "collection-gaps/2026-12.jsonl": 3,
-    "request-budget/2026-12.jsonl": 13
+    "request-budget/2026-12.jsonl": 14
   }
 }
