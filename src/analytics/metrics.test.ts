@@ -74,7 +74,7 @@ test('research status uses the last positive-volume daily interval and requires 
   assert.equal(marketResearchStatus(recentVolume, 24, now), 'Active');
 });
 
-test('declining label needs six candles and a recent last observation', () => {
+test('declining label needs six candles and a 40% volume reduction', () => {
   const now = 1_800_000_000_000;
   const candles: Candle[] = Array.from({ length: 6 }, (_, index) => ({
     timestamp: now - (5 - index) * 86_400_000 - (index === 5 ? 3_600_000 : 0),
@@ -146,8 +146,8 @@ test('declining label needs six candles, seven days of coverage, and recent repo
     close: 1,
     volumeUsd: index < 5 ? 100 : 50,
   }));
-  assert.equal(marketResearchStatus(candles, 24, now), 'Declining activity');
-  assert.equal(marketResearchStatus([], 24, now), 'Insufficient data');
+  assert.equal(marketResearchStatus(candles), 'Declining activity');
+  assert.equal(marketResearchStatus([]), 'Insufficient data');
 });
 
 test('afterlife index requires enough data and applies the documented weights', () => {
