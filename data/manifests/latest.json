@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T11:37:25.162Z",
+  "generatedAt": "2026-12-11T11:38:03.509Z",
   "publicationCommitSha": null,
   "partitionHashes": {
-    "collection-runs/2026-12.jsonl": "2e88baa90fbb431b6241a8bc1840cb1f5c841939416b6932c0df3c9440f36834",
-    "request-budget/2026-12.jsonl": "9638ac04373e45fea799e7abc42cf6a6e3d3b8609d944a0c6eefd1e69a668410"
+    "collection-runs/2026-12.jsonl": "1a8622c3fff1f83841c97b92087f7f444887889ceed0ceafff306873c3c454dd",
+    "request-budget/2026-12.jsonl": "2f15e85025c310c82f2bc68cea534be5debc69d17458642488e3cfc69a581e3c"
   },
   "rowCounts": {
-    "collection-runs/2026-12.jsonl": 2,
-    "request-budget/2026-12.jsonl": 6
+    "collection-runs/2026-12.jsonl": 3,
+    "request-budget/2026-12.jsonl": 7
   }
 }
