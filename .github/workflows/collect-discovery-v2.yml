@@ -23,6 +23,7 @@ on:
 run-name: AFTERPOOL discovery · ${{ github.event_name }} · ${{ github.run_number }}
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -35,7 +36,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      AFTERPOOL_DATA_DIR: ${{ runner.temp }}/afterpool-data
       AFTERPOOL_MONTHLY_REQUEST_LIMIT: ${{ vars.AFTERPOOL_MONTHLY_REQUEST_LIMIT || '1000' }}
       AFTERPOOL_REQUEST_SAFETY_BUFFER: ${{ vars.AFTERPOOL_REQUEST_SAFETY_BUFFER || '500' }}
       AFTERPOOL_MAX_RETRIES: ${{ vars.AFTERPOOL_MAX_RETRIES || '2' }}
@@ -48,6 +48,8 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+      - name: Set isolated data directory
+        run: echo "AFTERPOOL_DATA_DIR=$RUNNER_TEMP/afterpool-data" >> "$GITHUB_ENV"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
