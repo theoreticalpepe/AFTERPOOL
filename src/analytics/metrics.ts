@@ -1,7 +1,7 @@
 import type { Candle, Market } from '../types';
 
 export type ActivityStatus = 'Active' | 'No 24h swaps' | 'Insufficient data';
-export type ResearchStatus = 'Active' | 'Declining activity' | 'No recent reported volume' | 'Insufficient data';
+export type ResearchStatus = 'Declining activity' | 'Insufficient data';
 
 export function activityStatus(market: Market): ActivityStatus {
   if (market.buys24h === null || market.sells24h === null) return 'Insufficient data';
