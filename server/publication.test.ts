@@ -524,3 +524,69 @@ test('conflicting monthly reservations cannot exceed the hard stop after replay'
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test('publication deduplicates a non-canonical existing monthly bootstrap by canonical JSON identity', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'afterpool-publish-bootstrap-dedupe-'));
+  try {
+    const { remote, seed } = await createRemote(root);
+    const bootstrap = {
+      recordType: 'request_budget_bootstrap',
+      month: '2026-12',
+      confirmedBillableCredits: 2,
+      estimatedHttpAttempts: 10,
+      unsettledReservedRequests: 0,
+      monthlyLimit: 1_000,
+      safetyBuffer: 500,
+      remainingConfiguredBudget: 490,
+      reconciliationReference: 'CoinGecko dashboard reconciliation',
+      createdAt: '2026-12-08T13:56:49.160Z',
+    } as const;
+    const budgetDirectory = path.join(seed, 'data', 'request-budget');
+    await mkdir(budgetDirectory, { recursive: true });
+    // Simulate the original ledger's insertion-order JSON rather than canonical sorted keys.
+    await writeFile(
+      path.join(budgetDirectory, '2026-12.jsonl'),
+      `${JSON.stringify(bootstrap)}\\n`,
+    );
+    await git(['add', 'data/request-budget'], seed);
+    await git(['commit', '-m', 'Add reconciled monthly budget bootstrap'], seed);
+    await git(['push', 'origin', 'HEAD:refs/heads/data'], seed);
+
+    const repositoryDir = path.join(root, 'repo');
+    const candidate = path.join(root, 'candidate');
+    await mkdir(repositoryDir);
+    const reservation = {
+      recordType: 'request_budget',
+      month: '2026-12',
+      reservationId: 'test-reservation',
+      state: 'reserved',
+      reservedRequests: 90,
+      actualRequests: null,
+      monthlyLimit: 1_000,
+      safetyBuffer: 500,
+      createdAt: '2026-12-11T11:32:00.000Z',
+      settledAt: null,
+    } as const;
+    await mkdir(path.join(candidate, 'request-budget'), { recursive: true });
+    await writeFile(
+      path.join(candidate, 'request-budget', '2026-12.jsonl'),
+      serializeJsonl([bootstrap, reservation]),
+    );
+
+    const result = await new GitDataPublisher({
+      repositoryDir,
+      candidateDataDir: candidate,
+      remoteUrl: remote,
+    }).publish('Reserve monthly request budget');
+    assert.equal(result.status, 'published', JSON.stringify(result));
+
+    const published = (await git([
+      '--git-dir', remote, 'show', 'data:data/request-budget/2026-12.jsonl',
+    ])).stdout.trim().split('\\n').map((line) => JSON.parse(line) as { recordType: string });
+    assert.equal(published.filter((record) => record.recordType === 'request_budget_bootstrap').length, 1);
+    assert.equal(published.filter((record) => record.recordType === 'request_budget').length, 1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
