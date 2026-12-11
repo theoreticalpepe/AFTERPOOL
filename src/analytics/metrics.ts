@@ -44,8 +44,9 @@ export function candleActivityTrend(candles: Candle[]) {
 }
 
 export function marketResearchStatus(candles: Candle[]): ResearchStatus {
-  // GeckoTerminal OHLCV timestamps identify candle intervals, not exact last-trade times.
-  // Missing intervals are omitted, so a candle timestamp cannot prove current activity or inactivity.
+  // OHLCV timestamps identify daily interval starts, not exact last-trade times.
+  // Empty intervals are requested explicitly; this function reports a volume trend only
+  // and never infers current activity or inactivity from candle timestamps.
   if (candles.length < 6) return 'Insufficient data';
   const change = candleActivityTrend(candles);
   return change !== null && change <= -40 ? 'Declining activity' : 'Insufficient data';
