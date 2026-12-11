@@ -83,13 +83,17 @@ const markets = [...snapshotsByAddress.values()]
       id: address,
       network: 'solana',
       poolAddress: address,
-      poolName: `Solana pool ${shortAddress(address)}`,
-      tokenName: null,
-      symbol: `POOL-${address.slice(0, 4).toUpperCase()}`,
-      tokenAddress: null,
-      quoteSymbol: null,
-      quoteTokenAddress: null,
-      dex: null,
+      poolName: typeof snapshot.poolName === 'string' && snapshot.poolName.length > 0
+        ? snapshot.poolName
+        : `Solana pool ${shortAddress(address)}`,
+      tokenName: typeof snapshot.tokenName === 'string' ? snapshot.tokenName : null,
+      symbol: typeof snapshot.symbol === 'string' && snapshot.symbol.length > 0
+        ? snapshot.symbol
+        : `POOL-${address.slice(0, 4).toUpperCase()}`,
+      tokenAddress: typeof snapshot.tokenAddress === 'string' ? snapshot.tokenAddress : null,
+      quoteSymbol: typeof snapshot.quoteSymbol === 'string' ? snapshot.quoteSymbol : null,
+      quoteTokenAddress: typeof snapshot.quoteTokenAddress === 'string' ? snapshot.quoteTokenAddress : null,
+      dex: typeof snapshot.dex === 'string' ? snapshot.dex : null,
       // Preserve the provider's creation timestamp separately from AFTERPOOL first-seen time.
       poolCreatedAt: typeof pool?.providerPoolCreatedAt === 'string' ? pool.providerPoolCreatedAt : null,
       firstSeenAt: typeof pool?.firstSeenAt === 'string' ? pool.firstSeenAt : null,
