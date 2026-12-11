@@ -1,6 +1,11 @@
 name: AFTERPOOL Daily OHLCV
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/collect-ohlcv.yml"
   schedule:
     - cron: '37 18 * * *'
   workflow_dispatch:
@@ -33,7 +38,6 @@ jobs:
       run_id: ${{ steps.reserve.outputs.run_id }}
       requests_used_before_run: ${{ steps.reserve.outputs.requests_used_before_run }}
     env:
-      AFTERPOOL_DATA_DIR: ${{ runner.temp }}/afterpool-data
       AFTERPOOL_MONTHLY_REQUEST_LIMIT: ${{ vars.AFTERPOOL_MONTHLY_REQUEST_LIMIT || '1000' }}
       AFTERPOOL_REQUEST_SAFETY_BUFFER: ${{ vars.AFTERPOOL_REQUEST_SAFETY_BUFFER || '500' }}
       AFTERPOOL_MAX_RETRIES: ${{ vars.AFTERPOOL_MAX_RETRIES || '2' }}
@@ -45,6 +49,8 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+      - name: Set isolated data directory
+        run: echo "AFTERPOOL_DATA_DIR=$RUNNER_TEMP/afterpool-data" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -54,7 +60,7 @@ jobs:
         id: reserve
         env:
           GH_TOKEN: ${{ github.token }}
-        run: npm run reserve-data -- ${{ github.event_name == 'schedule' && 'ohlcv' || inputs.mode }}
+        run: npm run reserve-data -- ${{ github.event_name == 'schedule' && 'ohlcv' || inputs.mode || 'ohlcv' }}
       - name: Preserve reserved dataset for collection
         uses: actions/upload-artifact@v4
         with:
@@ -74,7 +80,6 @@ jobs:
       status: ${{ steps.collect.outputs.status }}
       candidate_ready: ${{ steps.preserve.outcome }}
     env:
-      AFTERPOOL_DATA_DIR: ${{ runner.temp }}/afterpool-data
       AFTERPOOL_BUDGET_RESERVATION_ID: ${{ needs.reserve.outputs.run_id }}
       AFTERPOOL_REQUESTS_USED_BEFORE_RUN: ${{ needs.reserve.outputs.requests_used_before_run }}
       AFTERPOOL_MONTHLY_REQUEST_LIMIT: ${{ vars.AFTERPOOL_MONTHLY_REQUEST_LIMIT || '1000' }}
@@ -88,6 +93,8 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+      - name: Set isolated data directory
+        run: echo "AFTERPOOL_DATA_DIR=$RUNNER_TEMP/afterpool-data" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -101,7 +108,7 @@ jobs:
         id: collect
         env:
           CG_DEMO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
-        run: npm run collect -- ${{ github.event_name == 'schedule' && 'ohlcv' || inputs.mode }}
+        run: npm run collect -- ${{ github.event_name == 'schedule' && 'ohlcv' || inputs.mode || 'ohlcv' }}
       - name: Preserve collection candidate
         id: preserve
         if: always()
@@ -120,12 +127,13 @@ jobs:
     permissions:
       contents: write
     env:
-      AFTERPOOL_DATA_DIR: ${{ runner.temp }}/afterpool-data
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
           persist-credentials: false
+      - name: Set isolated data directory
+        run: echo "AFTERPOOL_DATA_DIR=$RUNNER_TEMP/afterpool-data" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
