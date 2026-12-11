@@ -144,7 +144,7 @@ test('declining label needs six candles, seven days of coverage, and recent repo
     high: 1,
     low: 1,
     close: 1,
-    volumeUsd: index < 3 ? 100 : index < 6 ? 50 : 50,
+    volumeUsd: index < 5 ? 100 : 50,
   }));
   assert.equal(marketResearchStatus(candles, 24, now), 'Declining activity');
   assert.equal(marketResearchStatus([], 24, now), 'Insufficient data');
