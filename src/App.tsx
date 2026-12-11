@@ -638,7 +638,7 @@ function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, last
             <p className="rule-explanation">Requires at least six OHLCV candles plus reported 24-hour buy and sell counts. This is not a validated prediction or market-quality rating.</p>
           )}
           <StatusTag status={researchStatus} />
-          <p className="rule-explanation">{statusExplanation(researchStatus, trend)}</p>
+          <p className="rule-explanation">{statusExplanation(researchStatus)}</p>
           <div className="summary-separator" />
           <div className="research-line"><span>OHLCV observation window</span><strong>{candles.length ? `${formatDate(candles[0]!.timestamp)} — ${formatDate(candles[candles.length - 1]!.timestamp)}` : 'Unavailable'}</strong></div>
           <div className="research-line"><span>Recent volume trend</span><strong>{trend === null ? 'Insufficient candles' : `${trend > 0 ? '+' : ''}${trend.toFixed(1)}%`}</strong></div>
@@ -660,7 +660,7 @@ function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, last
   );
 }
 
-function statusExplanation(status: ReturnType<typeof marketResearchStatus>, trend: number | null) {
+function statusExplanation(status: ReturnType<typeof marketResearchStatus>) {
   if (status === 'Declining activity') return 'Mean volume in the latest three returned candles is at least 40% lower than the preceding three. This is descriptive, not a forecast.';
   return 'Current activity or inactivity cannot be established from candle timestamps. The provider omits no-swap intervals and does not supply an exact last-trade time here.';
 }
