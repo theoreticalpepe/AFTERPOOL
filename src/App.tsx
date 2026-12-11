@@ -539,7 +539,7 @@ function ReportsPage({ markets, cohorts, reportableMarkets, activeRate, loading,
             <div className="methodology-grid">
               <div><strong>Measurable activity</strong><p>Both 24-hour buy and sell counts are present. A market is active in this snapshot if those counts sum to more than zero.</p></div>
               <div><strong>Declining activity</strong><p>Only surfaced in a detail view when at least six daily OHLCV candles exist and mean volume in the latest three is at least 40% lower than the preceding three.</p></div>
-              <div><strong>Inactive under rule</strong><p>Not inferred from OHLCV timestamps: candle start time is not the exact last-trade time, and no-swap intervals may be omitted.</p></div>
+              <div><strong>Current activity / inactivity</strong><p>Not inferred from OHLCV timestamps: candle start time is not the exact last-trade time, and no-swap intervals may be omitted.</p></div>
               <div><strong>Liquidity persistence</strong><p>Not calculated. The provider returns a current reserve snapshot, not historical reserve observations.</p></div>
                 <div><strong>Market Afterlife Index</strong><p>Experimental descriptive composite: 40% current 24-hour activity signal, 30% share of returned daily intervals with positive volume, and 30% short-window volume trend category. It requires six daily intervals and reported swap counts. It is not a validated survival model.</p></div>
             </div>
@@ -551,7 +551,7 @@ function ReportsPage({ markets, cohorts, reportableMarkets, activeRate, loading,
   );
 }
 
-function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, lastUpdated, loading, error, detailError, inactivityHours, setInactivityHours, onBack }: {
+function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, lastUpdated, loading, error, detailError, onBack }: {
   market: Market;
   mode: 'live' | 'demo';
   candles: Candle[];
