@@ -51,6 +51,13 @@ export type MarketSnapshotRecord = {
   snapshotStatus: 'success';
   identicalToPreviousRun: boolean;
   payloadHash: string;
+  poolName?: string | null;
+  tokenName?: string | null;
+  symbol?: string | null;
+  tokenAddress?: string | null;
+  quoteSymbol?: string | null;
+  quoteTokenAddress?: string | null;
+  dex?: string | null;
 };
 
 export type OhlcvCandleRevisionRecord = {
