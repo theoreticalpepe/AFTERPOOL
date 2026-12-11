@@ -583,7 +583,7 @@ test('publication deduplicates a non-canonical existing monthly bootstrap by can
 
     const published = (await git([
       '--git-dir', remote, 'show', 'data:data/request-budget/2026-12.jsonl',
-    ])).stdout.trim().split('\\n').map((line) => JSON.parse(line) as { recordType: string });
+    ])).stdout.trim().split('\n').map((line) => JSON.parse(line) as { recordType: string });
     assert.equal(published.filter((record) => record.recordType === 'request_budget_bootstrap').length, 1);
     assert.equal(published.filter((record) => record.recordType === 'request_budget').length, 1);
   } finally {
