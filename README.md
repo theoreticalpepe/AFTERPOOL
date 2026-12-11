@@ -4,6 +4,10 @@
 
 AFTERPOOL is an open-source research interface for observing Solana pools and studying how measurable trading activity changes over time. It is an analytics product, not a trading terminal, investment adviser, or price-prediction service.
 
+## Public observatory
+
+[Open the AFTERPOOL live research observatory](https://theoreticalpepe.github.io/AFTERPOOL/). The GitHub Pages build reads persisted JSONL observations from the dedicated `data` branch and labels them as cached/historical rather than real-time quotes.
+
 ## Run locally
 
 Requirements: Node.js 20 or newer and npm.
@@ -61,6 +65,8 @@ Generated research summaries compute their figures from the currently loaded pro
 - `src/services/api.ts` is the browser's typed interface to the same-origin API.
 - `server/index.ts` owns credential handling, CoinGecko requests, 60-second memory caching, pagination, response mapping, and local API routes.
 - `src/data/demo.ts` contains synthetic-only fixture records.
+- `scripts/build-static-data.mjs` joins the public `data` branch's JSONL partitions into the static dataset consumed by GitHub Pages.
+- `docs/HACKATHON_READINESS.md` contains the research definitions, limitations, demo walkthrough, and submission checklist.
 - `src/analytics/metrics.ts` contains the transparent activity, cohort, trend, and completeness calculations.
 - `src/types.ts` contains shared data contracts.
 
@@ -132,7 +138,7 @@ data/
 5. Before any CoinGecko request, a write-authorized reserve job reads the data branch and publishes a monthly request reservation. The collection job uses that hydrated dataset; a separate publication job merges its candidate. Every provider attempt, including retries, is counted. Completed reservations settle to actual attempts; an interrupted run remains charged at its reserved maximum so a runner restart cannot reset or overspend the budget.
 6. If the `data` branch is absent, it is initialized only after `git ls-remote` succeeds and confirms the branch is absent. Network/authentication errors fail closed. Existing historical branches without a trustworthy current-month request-budget ledger are blocked until the explicit bootstrap procedure above establishes reconciled usage safely.
 7. Workflows share a non-cancelling concurrency group. This prevents concurrent runs from reserving and spending the same allowance, but GitHub Actions does not guarantee FIFO scheduling and may replace a pending run; do not assume every scheduled run executes.
-8. Set `AFTERPOOL_ENABLE_COLLECTION=true` only after completing the billing reconciliation, monthly ledger bootstrap, API secret setup, and repository-variable configuration. The CI workflow has been verified by GitHub Actions; a successful live collection run has been verified; repeat scheduled runs are still needed for longitudinal research.
+8. Set `AFTERPOOL_ENABLE_COLLECTION=true` only after completing the billing reconciliation, monthly ledger bootstrap, API secret setup, and repository-variable configuration. The CI workflow and a successful full live collection run have been verified by GitHub Actions. Repeat scheduled runs are still needed to build a meaningful longitudinal evidence window.
 
 Collection states are `success`, `partial`, `failed`, and `skipped_due_to_budget`. A partial or failed collection exits non-zero, but valid observations and its status are still published when available. Provider request errors are recorded as provider evidence. Workflow-failure or cancellation gaps are written only when the corresponding Actions job result supplies evidence; absence of a collection record alone is not treated as a missed schedule.
 
