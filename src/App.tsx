@@ -250,7 +250,7 @@ function App() {
           <div className="sidebar-rule" />
           <div className="source-card">
             <span className={`source-indicator ${response?.mode === 'live' ? 'live' : ''}`} />
-            <div><strong>{response?.freshness === 'cached' ? 'Cached provider response' : response?.mode === 'live' ? 'Live data connection' : 'Demo environment'}</strong><small>{response?.mode === 'live' ? 'CoinGecko GeckoTerminal' : 'Synthetic sample fixtures'}</small></div>
+            <div><strong>{response?.mode === 'live' ? (response.freshness === 'cached' ? 'Persisted research dataset' : 'Live data connection') : 'Demo environment'}</strong><small>{response?.mode === 'live' ? response.source : 'Synthetic sample fixtures'}</small></div>
           </div>
           <div className="sidebar-footer">Independent research · Not financial advice</div>
         </div>
@@ -362,7 +362,7 @@ function Overview({ markets, cohorts, activeRate, totalVolume, loading, onSelect
       {loading && !markets.length ? <LoadingPanel label="Loading market observations…" /> : (
         <>
           <div className="metric-grid">
-            <MetricCard label="Markets observed" value={number(markets.length)} note="Pools in current provider response" icon={Waves} />
+            <MetricCard label="Markets observed" value={number(markets.length)} note="Pools in the loaded observation set" icon={Waves} />
             <MetricCard label="Measurable activity" value={activeRate === null ? '—' : `${activeRate.toFixed(0)}%`} note={`${number(markets.filter((market) => market.buys24h !== null && market.sells24h !== null).length)} markets with 24h swap counts`} icon={Activity} trend={activeRate !== null && activeRate > 0 ? 'up' : undefined} />
             <MetricCard label="Observed volume · 24h" value={compactMoney(totalVolume)} note="Sum of reported pool volumes" icon={BarChart3} />
             <MetricCard label="Historical coverage" value="On demand" note="Daily OHLCV when available" icon={Database} />
@@ -457,7 +457,7 @@ function CohortsPage({ cohorts, markets, loading }: { cohorts: ReturnType<typeof
   return (
     <>
       <PageHeading eyebrow="POOL CREATION COHORTS" title="Cohort analytics" description="Compare observed pool groups by their provider-reported creation date. Activity means at least one reported buy or sell in the last 24 hours." right={<span className="date-range"><BarChart3 size={14} />{cohorts.length} date cohorts</span>} />
-      <div className="notice-box"><CircleHelp size={16} /><p><strong>Snapshot, not longitudinal retention.</strong> The new-pools feed covers pools created in the past 48 hours and returns up to 20 per page. Without persistent historical captures, AFTERPOOL cannot calculate activity retention over time or represent the full Solana market.</p></div>
+      <div className="notice-box"><CircleHelp size={16} /><p><strong>Snapshot, not longitudinal retention.</strong> The new-pools feed covers pools created in the past 48 hours and returns up to 20 per page. Persisted observations are available, but a single collection run cannot establish activity retention over time or represent the full Solana market.</p></div>
       {loading && !markets.length ? <LoadingPanel label="Loading cohort observations…" /> : (
         <>
           <section className="panel cohort-chart-panel">
@@ -525,7 +525,7 @@ function ReportsPage({ markets, cohorts, reportableMarkets, activeRate, loading,
             </article>
             <article className="report-card small-report"><span className="report-kind">DATA COVERAGE</span><h3>What is and isn't measured</h3>
               <p>{number(markets.filter((market) => market.reserveUsd !== null).length)} of {markets.length} pools have a current reserve figure. This dataset contains no historical reserve series, so liquidity persistence is not measured.</p>
-              <span className="report-footnote">Historical activity requires OHLCV queries and repeated captures are not retained between sessions.</span>
+              <span className="report-footnote">Daily OHLCV observations are persisted. Repeated scheduled captures are needed before long-term activity retention can be inferred.</span>
             </article>
             <article className="report-card small-report"><span className="report-kind">PERSISTED DATA</span><h3>Collection status</h3>
               {persisted?.available ? (
@@ -653,7 +653,7 @@ function MarketDetail({ market, mode, candles, ohlcvSource, ohlcvFreshness, last
           <div className="panel-heading"><div><div className="eyebrow">MARKET IDENTITY</div><h2>Provider details</h2></div><ExternalLink size={16} className="text-muted" /></div>
           <div className="identity-row"><span>Network</span><strong>Solana · {market.network}</strong></div>
           <div className="identity-row"><span>Pool creation</span><strong>{formatExactDate(market.poolCreatedAt)}</strong></div>
-          <div className="identity-row"><span>First observed by provider</span><strong>{formatExactDate(market.poolCreatedAt)}</strong></div>
+          <div className="identity-row"><span>First observed by AFTERPOOL</span><strong>{formatExactDate(market.firstSeenAt ?? null)}</strong></div>
           <div className="identity-row"><span>Quote token</span><strong>{market.quoteSymbol ?? 'Not provided'}</strong></div>
           <div className="identity-row"><span>Data source</span><strong>{mode === 'demo' ? 'Synthetic local fixture' : 'CoinGecko GeckoTerminal'}</strong></div>
           <div className="identity-row"><span>Data updated</span><strong>{lastUpdated ? formatExactDate(lastUpdated) : 'Not provided'}</strong></div>
