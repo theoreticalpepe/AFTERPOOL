@@ -69,3 +69,12 @@ export type PersistedDatasetOverview = {
   latestRunAt: string | null;
   latestCollectionAt: string | null;
 };
+
+export type StaticLiveDataset = {
+  generatedAt: string;
+  lastUpdated: string;
+  source: string;
+  markets: Market[];
+  candlesByPool: Record<string, Candle[]>;
+  overview: PersistedDatasetOverview;
+};
