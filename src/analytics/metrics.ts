@@ -46,14 +46,18 @@ export function candleActivityTrend(candles: Candle[]) {
 export function marketResearchStatus(candles: Candle[], inactivityHours: number, now = Date.now()): ResearchStatus {
   if (!candles.length) return 'Insufficient data';
   const ordered = [...candles].sort((a, b) => a.timestamp - b.timestamp);
-  const latest = ordered[ordered.length - 1]!;
   const oldest = ordered[0]!;
-  const hoursSinceTrade = (now - latest.timestamp) / 3_600_000;
-  const observationDays = (latest.timestamp - oldest.timestamp) / 86_400_000;
+  const observationDays = (ordered[ordered.length - 1]!.timestamp - oldest.timestamp) / 86_400_000;
+  if (observationDays < 7) return 'Insufficient data';
 
-  if (hoursSinceTrade > inactivityHours) {
-    return observationDays >= 7 ? 'Inactive under rule' : 'Insufficient data';
-  }
+  // GeckoTerminal is requested with include_empty_intervals=true. Use the most
+  // recent positive-volume daily interval, not merely the newest candle (which
+  // may be an explicitly returned zero-volume interval).
+  const lastReportedVolume = [...ordered].reverse().find((candle) => candle.volumeUsd > 0);
+  if (!lastReportedVolume) return 'No recent reported volume';
+  const hoursSinceReportedVolume = (now - lastReportedVolume.timestamp) / 3_600_000;
+  if (hoursSinceReportedVolume > inactivityHours) return 'No recent reported volume';
+
   const change = candleActivityTrend(ordered);
   return change !== null && change <= -40 ? 'Declining activity' : 'Active';
 }
