@@ -84,6 +84,68 @@ test('declining label needs six candles and a recent last observation', () => {
     close: 1,
     volumeUsd: index < 3 ? 100 : 50,
   }));
+  assert.equal(marketResearchStatus(candles), 'Declining activity');
+  assert.equal(marketResearchStatus([]), 'Insufficient data');
+});
+
+test('afterlife index requires enough data and applies the documented weights', () => {
+  const now = 1_800_000_000_000;
+  const candles: Candle[] = Array.from({ length: 6 }, (_, index) => ({
+    timestamp: now - (5 - index) * 86_400_000,
+    open: 1,
+    high: 1,
+    low: 1,
+    close: 1,
+    volumeUsd: index < 3 ? 100 : 50,
+  }));
+  assert.equal(afterlifeIndex(baseMarket, candles), null);
+
+  const completeMarket: Market = {
+    ...baseMarket,
+    poolAddress: 'pool',
+    tokenAddress: 'token',
+    quoteTokenAddress: 'quote',
+    priceUsd: 1,
+    volume24hUsd: 100,
+    reserveUsd: 100,
+    buys24h: 1,
+    sells24h: 1,
+  };
+  assert.deepEqual(afterlifeIndex(completeMarket, candles), {
+    value: 79,
+    activityPersistence: 100,
+    tradingConsistency: 100,
+    trendPersistence: 30,
+    dataCompleteness: 100,
+    evidenceCoverage: 60,
+    confidence: 'limited',
+  });
+});test('research status never infers current activity or inactivity from candle timestamps', () => {
+  const now = 1_800_000_000_000;
+  const recent = [{ timestamp: now - 1_000, open: 1, high: 1, low: 1, close: 1, volumeUsd: 1 }];
+  assert.equal(marketResearchStatus(recent), 'Insufficient data');
+
+  const old: Candle[] = Array.from({ length: 8 }, (_, index) => ({
+    timestamp: now - (10 - index) * 86_400_000,
+    open: 1,
+    high: 1,
+    low: 1,
+    close: 1,
+    volumeUsd: 1,
+  }));
+  assert.equal(marketResearchStatus(old), 'Insufficient data');
+});
+
+test('declining label needs six candles and a recent last observation', () => {
+  const now = 1_800_000_000_000;
+  const candles: Candle[] = Array.from({ length: 6 }, (_, index) => ({
+    timestamp: now - (5 - index) * 86_400_000 - (index === 5 ? 3_600_000 : 0),
+    open: 1,
+    high: 1,
+    low: 1,
+    close: 1,
+    volumeUsd: index < 3 ? 100 : 50,
+  }));
   assert.equal(marketResearchStatus(candles, 24, now), 'Declining activity');
   assert.equal(marketResearchStatus([], 24, now), 'Insufficient data');
 });
