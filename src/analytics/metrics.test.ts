@@ -54,21 +54,24 @@ test('activity trend requires six candles and compares equally sized windows', (
   assert.equal(candleActivityTrend(candles.slice(0, 5)), null);
 });
 
-test('research status requires a seven-day observation span before declaring inactivity', () => {
+test('research status uses the last positive-volume daily interval and requires seven days of evidence', () => {
   const now = 1_800_000_000_000;
   const recent = [{ timestamp: now - 49 * 3_600_000, open: 1, high: 1, low: 1, close: 1, volumeUsd: 1 }];
   assert.equal(marketResearchStatus(recent, 24, now), 'Insufficient data');
 
-  const longWindow: Candle[] = Array.from({ length: 8 }, (_, index) => ({
-    timestamp: now - (10 - index) * 86_400_000,
+  const longWindow: Candle[] = Array.from({ length: 9 }, (_, index) => ({
+    timestamp: now - (8 - index) * 86_400_000,
     open: 1,
     high: 1,
     low: 1,
     close: 1,
-    volumeUsd: 1,
+    volumeUsd: index === 0 ? 1 : 0,
   }));
-  assert.equal(marketResearchStatus(longWindow, 24, now), 'Inactive under rule');
-  assert.equal(marketResearchStatus(longWindow, 72, now), 'Active');
+  assert.equal(marketResearchStatus(longWindow, 24, now), 'No recent reported volume');
+  assert.equal(marketResearchStatus(longWindow, 192, now), 'Active');
+
+  const recentVolume = longWindow.map((candle, index) => ({ ...candle, volumeUsd: index === 8 ? 1 : 0 }));
+  assert.equal(marketResearchStatus(recentVolume, 24, now), 'Active');
 });
 
 test('declining label needs six candles and a recent last observation', () => {
