@@ -1,23 +1,25 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T19:43:40.296Z",
+  "generatedAt": "2026-12-11T19:48:47.241Z",
   "publicationCommitSha": null,
   "partitionHashes": {
     "pools/2026-12.jsonl": "f6bd0907e27b11bbfcfe5a3804baa2eaead96ae5ce5c0186bbe623e84771c7aa",
     "discovery-observations/2026-12.jsonl": "04d7e4768c6542f4ba6832967ba306d129bd70bd65f8e155a81f7f98e2401020",
-    "market-observations/2026-12.jsonl": "91ac17f6204e5182ed1715f4bff08fc9905d5456c186be84dd12b7ad255f5f0b",
+    "market-observations/2026-12.jsonl": "41874f070015045355a7b1ea2f870dbcd10c1e3e9e60dd10682246f0c0fec7e6",
     "ohlcv-candles/2026-12.jsonl": "1d02f6a7771f6756f2bbfb7a8989e1c11c3cd222260d6b7b9c8b622a52f438ff",
-    "liquidity-observations/2026-12.jsonl": "588a8509ac443535cb242a1ac4237b099399c6c031d5e2c8a91943e9b9b56f06",
-    "collection-runs/2026-12.jsonl": "6f0389406897dbfe521e75bcd77ed6f4b2a08f87f7c78496dcbca5944224caac",
-    "request-budget/2026-12.jsonl": "243191c287fd688a2a170ce6c38506b0f1417dd9f78beabfbc72357e577f6da5"
+    "liquidity-observations/2026-12.jsonl": "46e9d93aa3115cca2500c358b424d242d0259e9fa5f3c63d921b67441192c5b2",
+    "collection-runs/2026-12.jsonl": "f248b2200d0e09bfd7b092ac5984b00c824dc19bf0c001ed49045d9eaeaac2ec",
+    "collection-gaps/2026-12.jsonl": "9b57fc873042a6f982f1385765c95449069934c9bdc93a68a6eba53f8e993a5b",
+    "request-budget/2026-12.jsonl": "96f26561367f3b132334692a5137d1b1228378913ef183a263e1479ecd131d0e"
   },
   "rowCounts": {
     "pools/2026-12.jsonl": 377,
     "discovery-observations/2026-12.jsonl": 400,
-    "market-observations/2026-12.jsonl": 50,
+    "market-observations/2026-12.jsonl": 73,
     "ohlcv-candles/2026-12.jsonl": 25,
-    "liquidity-observations/2026-12.jsonl": 50,
-    "collection-runs/2026-12.jsonl": 5,
-    "request-budget/2026-12.jsonl": 12
+    "liquidity-observations/2026-12.jsonl": 73,
+    "collection-runs/2026-12.jsonl": 6,
+    "collection-gaps/2026-12.jsonl": 3,
+    "request-budget/2026-12.jsonl": 13
   }
 }
