@@ -69,9 +69,9 @@ export function dataCompleteness(market: Market) {
 
 export type AfterlifeIndex = {
   value: number;
-  activityPersistence: number | null;
+  activitySignal: number | null;
   tradingConsistency: number | null;
-  trendPersistence: number | null;
+  trendCategory: number | null;
   dataCompleteness: number;
   evidenceCoverage: number;
   confidence: 'limited';
@@ -82,7 +82,7 @@ export function afterlifeIndex(market: Market, candles: Candle[]): AfterlifeInde
 
   const chronological = [...candles].sort((a, b) => a.timestamp - b.timestamp);
   const hasActivityCounts = market.buys24h !== null && market.sells24h !== null;
-  const activityPersistence = hasActivityCounts
+  const activitySignal = hasActivityCounts
     ? (market.buys24h! + market.sells24h! > 0 ? 100 : 0)
     : null;
   const tradingConsistency = Math.round(
@@ -91,10 +91,10 @@ export function afterlifeIndex(market: Market, candles: Candle[]): AfterlifeInde
 
   const trend = candleActivityTrend(chronological);
   if (trend === null) return null;
-  const trendPersistence = trend >= 0 ? 100 : trend >= -40 ? 70 : 30;
+  const trendCategory = trend >= 0 ? 100 : trend >= -40 ? 70 : 30;
   const coverage = dataCompleteness(market).percentage;
 
-  if (activityPersistence === null) return null;
+  if (activitySignal === null) return null;
 
   const chronologicalCoverage = Math.min(
     100,
@@ -106,16 +106,16 @@ export function afterlifeIndex(market: Market, candles: Candle[]): AfterlifeInde
   );
 
   const value = Math.round(
-    activityPersistence * 0.40 +
+    activitySignal * 0.40 +
     tradingConsistency * 0.30 +
-    trendPersistence * 0.30,
+    trendCategory * 0.30,
   );
 
   return {
     value,
-    activityPersistence,
+    activitySignal,
     tradingConsistency,
-    trendPersistence,
+    trendCategory,
     dataCompleteness: coverage,
     evidenceCoverage,
     confidence: 'limited',
