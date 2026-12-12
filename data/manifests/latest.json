@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T19:30:47.960Z",
+  "generatedAt": "2026-12-12T19:31:29.847Z",
   "publicationCommitSha": null,
   "partitionHashes": {
-    "pools/2026-12.jsonl": "1f88b66be69f60ab16ba79d8f83c9fff2bb33b9faf464c6213a5551badf68763",
-    "discovery-observations/2026-12.jsonl": "6454391a6097e7ef9b2228fc303db71bfa48f94e2e0f6c244b36107850ddf12b",
-    "market-observations/2026-12.jsonl": "0ccdb3796dd01d6950f82dac0c0f27a043db0b58bba940efa02239db3e5af961",
+    "pools/2026-12.jsonl": "dd1ecee999d1f52a66dfed8d51ea3b8d03381154edafd5522a94017d96d87dcb",
+    "discovery-observations/2026-12.jsonl": "9874e5af1b6a1354c0b4803279e266f8918a8ea4d7f3c382c7e51d29bb5163cf",
+    "market-observations/2026-12.jsonl": "75adbf5c4987bf6a057696e25a94e1db27c6ecb60ea6d0f7d2a1ade43faf8a6e",
     "ohlcv-candles/2026-12.jsonl": "af8214a4aa672074d227b0de0fc6adc1de8808f540de6de14aa000ec87839303",
-    "liquidity-observations/2026-12.jsonl": "f6e91df566c481fbb2b7306bacc79336e03c2fd2f00f949783ee69e68c7fa74f",
-    "collection-runs/2026-12.jsonl": "0a35a5b76ae3fda95ac7efbf994e7ae0de17f06845961361c774dd1340d39fd2",
+    "liquidity-observations/2026-12.jsonl": "9de9ed0258c9424f1093671641db7c64bd5ceea670bd093eb9becff2a159d994",
+    "collection-runs/2026-12.jsonl": "0c32b95ef48d53f78138988f126447a485f167563420b11e78c0bfa02e7a21e6",
     "collection-gaps/2026-12.jsonl": "9b57fc873042a6f982f1385765c95449069934c9bdc93a68a6eba53f8e993a5b",
-    "request-budget/2026-12.jsonl": "bf32849513b8397b4df1eb43a7620bfa28ea62cf22355ebba10925f1919f6b2c"
+    "request-budget/2026-12.jsonl": "e11308f601742759598956a6471d822093c51c496daebec62c7ba8ac76f50ad6"
   },
   "rowCounts": {
-    "pools/2026-12.jsonl": 965,
-    "discovery-observations/2026-12.jsonl": 1000,
-    "market-observations/2026-12.jsonl": 148,
+    "pools/2026-12.jsonl": 1165,
+    "discovery-observations/2026-12.jsonl": 1200,
+    "market-observations/2026-12.jsonl": 173,
     "ohlcv-candles/2026-12.jsonl": 50,
-    "liquidity-observations/2026-12.jsonl": 148,
-    "collection-runs/2026-12.jsonl": 10,
+    "liquidity-observations/2026-12.jsonl": 173,
+    "collection-runs/2026-12.jsonl": 11,
     "collection-gaps/2026-12.jsonl": 3,
-    "request-budget/2026-12.jsonl": 22
+    "request-budget/2026-12.jsonl": 23
   }
 }
