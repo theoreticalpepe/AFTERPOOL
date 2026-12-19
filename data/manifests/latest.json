@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T01:16:31.197Z",
+  "generatedAt": "2026-12-19T07:05:12.043Z",
   "publicationCommitSha": null,
   "partitionHashes": {
     "pools/2026-12.jsonl": "7d01055828978008dbe5325c6c909661725126b02b15bcc028b6de0ea3f517bb",
@@ -8,9 +8,9 @@
     "market-observations/2026-12.jsonl": "8696affd06efe81dd7001caeee1a40bbb7f46253adc99a6cb72a7cc69390934d",
     "ohlcv-candles/2026-12.jsonl": "ea317e9b2b534600cf92fe893cdb71227c041f69976247148d2bc5079e9a0111",
     "liquidity-observations/2026-12.jsonl": "65cdb695548916e97400bc9f78cc5515027695ab33a690fe97e3b2e565cf683e",
-    "collection-runs/2026-12.jsonl": "4053cb23ba0f6b2ccd7edb36a78203f5714318cd42a7f2c32262fd2d2eac6a65",
+    "collection-runs/2026-12.jsonl": "b3579bbefabf887eebd8293d3a24eff5d88df0b8b991dc1668b9e3f2dc6cbade",
     "collection-gaps/2026-12.jsonl": "9b57fc873042a6f982f1385765c95449069934c9bdc93a68a6eba53f8e993a5b",
-    "request-budget/2026-12.jsonl": "924100e3130e0de9c26e1e3bbef90a38147af7378090192a15a3fb1cc4c822ad"
+    "request-budget/2026-12.jsonl": "a0de8574f2f36321c1edc433d27c73586f880af7d258880dfcb85b1aa9b8305c"
   },
   "rowCounts": {
     "pools/2026-12.jsonl": 1544,
@@ -18,8 +18,8 @@
     "market-observations/2026-12.jsonl": 223,
     "ohlcv-candles/2026-12.jsonl": 102,
     "liquidity-observations/2026-12.jsonl": 223,
-    "collection-runs/2026-12.jsonl": 43,
+    "collection-runs/2026-12.jsonl": 44,
     "collection-gaps/2026-12.jsonl": 3,
-    "request-budget/2026-12.jsonl": 87
+    "request-budget/2026-12.jsonl": 89
   }
 }
